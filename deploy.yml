@@ -42,8 +42,8 @@ jobs:
           file: api/Dockerfile
           push: true
           tags: |
-            tuusuario/mi-api:latest
-            tuusuario/mi-api:${{ github.sha }}
+            jsherrcode/mi-api:latest
+            jsherrcode/mi-api:${{ github.sha }}
 
       - name: Build y push Worker
         uses: docker/build-push-action@v5
@@ -52,8 +52,8 @@ jobs:
           file: worker/Dockerfile
           push: true
           tags: |
-            tuusuario/mi-worker:latest
-            tuusuario/mi-worker:${{ github.sha }}
+            jsherrcode/mi-worker:latest
+            jsherrcode/mi-worker:${{ github.sha }}
 
   # ─── 3. Deploy al servidor ──────────────────────────────
   deploy:
