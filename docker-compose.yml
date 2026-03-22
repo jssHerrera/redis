@@ -1,0 +1,57 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    container_name: api
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app                        # hot reload del código
+      - ./uploads:/app/uploads
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://postgres:123456@db:5432/test
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - redis
+      - db
+
+  worker:
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+    container_name: worker
+    volumes:
+      - .:/app                        # hot reload del código
+      - ./uploads:/app/uploads
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://postgres:123456@db:5432/test
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - redis
+      - db
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"                   # expuesto para inspeccionar local
+
+  db:
+    image: postgres:16-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: test
+    ports:
+      - "5432:5432"                   # expuesto para conectar con DBeaver/TablePlus
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

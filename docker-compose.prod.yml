@@ -1,0 +1,54 @@
+services:
+  api:
+    image: tuusuario/mi-api:latest    # imagen desde Docker Hub
+    container_name: api
+    restart: always
+    ports:
+      - "3000:3000"
+    volumes:
+      - uploads_data:/app/uploads
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+    depends_on:
+      - redis
+      - db
+
+  worker:
+    image: tuusuario/mi-worker:latest # imagen desde Docker Hub
+    container_name: worker
+    restart: always
+    volumes:
+      - uploads_data:/app/uploads
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+    depends_on:
+      - redis
+      - db
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    restart: always
+    # sin ports: no se expone al exterior
+
+  db:
+    image: postgres:16-alpine
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    # sin ports: no se expone al exterior
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+  uploads_data:
